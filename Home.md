@@ -26,3 +26,26 @@ Steps to run population inference for BBH population for A# or XG
 
 ## III. Create injections for `gwpopulation`
 1. Simulate a few million events. To speed up the process, redshift and mass are interpolated and then fed into the main script. Use outputs from [create_z_distribution.py](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/sample_injection_scripts/create_z_distribution.py) and [create_mass_distribution.py](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/sample_injection_scripts/create_mass_distribution.py) to create injections using [run_create_injections.py](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/sample_injection_scripts/run_create_injections.py).
+> Run time ~ 20 minutes to create 4M events (on local laptop)
+
+> Output: `inj_part#.h5` files with each file containing 10K events. Hence 400 files for 4M injections.
+
+2. Calculate SNR for these injections using the same script as events but with condor submit files. Eg. [Files in this folder](https://github.com/divyajyoti09/next_gen_detect/tree/main/A-sharp_z_peak_mapping/SNR_calc_condor_workflow/A-sharp) are for A# to be submitted on the igwn grid.
+> Run time ~ a few hours depending on how busy the IGWN grid is.
+
+> Output: `result_part#.h5` files corresponding to the input files.
+
+3. Combine injection result files into one file which can be fed to `gwpopulation` using the script [combine_injection_files_for_gwpop.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/combine_injection_files_for_gwpop.ipynb)
+> Run time ~ 1 minute (on local laptop)
+
+> Output: `inj.pkl` file containing redshift points and prior probabilities for detected injections. This will be fed to `gwpopulation`.
+
+## IV. Population inference using `gwpopulation`
+Using the `z_posterior.pkl` file from step II.2. and `inj.pkl` file from step III.3., use [gwpop_analysis.py](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/gwpop_analysis.py) to perform population inference. This file can be run (using `nohup`) via a shell script eg. [run_gwpop_analysis_Asharp.sh](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/run_gwpop_analysis_Asharp.sh). The script requires GPU to run.
+> Run time ~ 5 hours for 5k events on `ldas-pcdev12` GPU node of CIT cluster
+
+> Output: `hyper_posterior.hdf5` along with other plots and files.
+
+## V. Post-processing
+1. [post_proc_checks.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/post_proc_checks_gwpop.ipynb) can be used to create corner plots with truths.
+2. [plot_gwpop_results.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/plot_gwpop_results.ipynb) can be used to reconstruct the redshift distribution from the hyper-posterior.
