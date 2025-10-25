@@ -17,4 +17,7 @@ Steps to run population inference for BBH population for A# or XG
 > Run time ~ 40 minutes for 5k events on 8 cores (on local laptop with parallelization)
 
 > Output: `fisher_matrices.npy`, `inverse_fisher_matrices.npy`, and `results.h5` containing injection parameters, anaysis parameters, covariance matrices, derivative variables, 1-sigma errors on parameters, SNRs and sky localization calculated with `gwfish`. `results.h5` is used in the next step.
-2. Convert Fisher matrices into 
+2. Convert Fisher matrices into gaussian posteriors using the notebook [create_posteriors_from_gwfish.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/create_posteriors_from_gwfish.ipynb)
+> Run time ~ 30 minutes for 5k events on 8 cores (on local laptop with parallelization)
+
+> Output: `new_means.h5` file containing the new mean values (after introducing noise) around which the gaussians are drawn, `all_posteriors.h5` which contains posterior samples for all parameters, and `z_posteriors.pkl` which contain redshift posteriors and priors. The `.pkl` file will be used in `gwpopulation`.
