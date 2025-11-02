@@ -2,6 +2,8 @@ Welcome to the next_gen_detect wiki!
 
 Steps to run population inference for BBH population for A# or XG
 
+# A. Total population analysis
+
 ## I. Create GW signals from simulated events
 1. Create simulated events with [create_pop.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/create_pop.ipynb) using `GWForge`. An example config file is [bbh2.ini](https://github.com/divyajyoti09/next_gen_detect/blob/main/bbh_config_files/bbh2.ini)
 > Run time ~ 5 minutes for 1 year of BBH data
@@ -49,3 +51,28 @@ Using the `z_posterior.pkl` file from step II.2. and `inj.pkl` file from step II
 ## V. Post-processing
 1. [post_proc_checks.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/post_proc_checks_gwpop.ipynb) can be used to create corner plots with truths.
 2. [plot_gwpop_results.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/plot_gwpop_results.ipynb) can be used to reconstruct the redshift distribution from the hyper-posterior.
+
+# B. Divide the population into mass bands
+
+## I. Create posteriors
+1. Divide the main population FM errors into mass bands with [divide_gwfish_err_into_mass-bands.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/divide_gwfish_err_into_mass-bands.ipynb)
+> Run time ~ A few seconds
+
+> Output: `mass_band.h5` file with the same keys as the input files.
+
+2. Convert Fisher matrices into gaussian posteriors using the notebook [create_posteriors_from_gwfish_mass_bands.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/create_posteriors_from_gwfish_mass_bands.ipynb)
+> Run time ~ 30 minutes for 5k events on 8 cores (on local laptop with parallelization)
+
+> Output: `new_means.h5` file containing the new mean values (after introducing noise) around which the gaussians are drawn, `all_posteriors.h5` which contains posterior samples for all parameters, and `z_posteriors_mass_band.pkl` which contains redshift posteriors and priors. The `.pkl` file will be used in `gwpopulation`.
+
+## II. Divide injection files into mass bands for `gwpopulation`
+Divide the combined injection file into mass bands with [divide_inj_files_for_gwpop_mass_bands.ipynb](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/divide_inj_files_for_gwpop_mass_bands.ipynb)
+> Run time ~ 1 minute (on local laptop)
+
+> Output: `inj_mass_band.pkl` file containing redshift points and prior probabilities for detected injections. This will be fed to `gwpopulation`.
+
+## III. Population inference using `gwpopulation`
+Using the `z_posterior_mass_band.pkl` file from step I.2. and `inj_mass_band.pkl` file from step II., use [gwpop_analysis.py](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/gwpop_analysis.py) to perform population inference. This file can be run (using `nohup`) via a shell script eg. [run_gwpop_analysis_mass_bands.sh](https://github.com/divyajyoti09/next_gen_detect/blob/main/A-sharp_z_peak_mapping/gwpopulation/run_gwpop_analysis_mass_bands.sh). The script requires GPU to run.
+> Run time ~ 5 hours for 5k events on `ldas-pcdev12` GPU node of CIT cluster
+
+> Output: `hyper_posterior.hdf5` along with other plots and files.
