@@ -1,5 +1,3 @@
-Welcome to the next_gen_detect wiki!
-
 Steps to run population inference for BBH population for A# or XG
 
 # A. Total population analysis
