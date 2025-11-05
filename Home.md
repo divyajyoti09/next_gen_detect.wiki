@@ -1,5 +1,13 @@
 Steps to run population inference for BBH population for A# or XG
 
+Packages needed
+```
+pip install gwpopulation
+git clone git@github.com:koustavchandra/gwforge.git
+git checkout gwforge
+pip install .
+```
+
 # A. Total population analysis
 
 ## I. Create GW signals from simulated events
