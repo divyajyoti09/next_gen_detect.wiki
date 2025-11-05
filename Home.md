@@ -4,7 +4,7 @@ Packages needed
 ```
 pip install gwpopulation
 git clone git@github.com:koustavchandra/gwforge.git
-git checkout gwforge
+cd gwforge
 pip install .
 ```
 
